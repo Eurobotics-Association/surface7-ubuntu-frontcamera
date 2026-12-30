@@ -31,8 +31,7 @@ if grep -q '^next_entry=.' <<< "$environment"; then
 fi
 
 regenerate() {
-    update-grub
-    grub-script-check "$config"
+    update-grub && grub-script-check "$config" &&
     [[ $(grub-editenv "$envfile" list) == "$environment" ]]
 }
 
