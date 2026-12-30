@@ -23,3 +23,7 @@ cc -O2 -Wall -Wextra -Werror -o "$staging/surface7-v4l2-client-watch" "$ROOT/pro
 cc -O2 -Wall -Wextra -Werror -o "$staging/surface7-v4l2-idle-relay" "$ROOT/upstream/surface-pro-7-camera/src/sp7-camera-relay.c"
 python3 "$ROOT/scripts/startup-policy.py" plan
 sudo python3 "$ROOT/scripts/startup-policy.py" deploy --built "$staging"
+
+if ! bash "$ROOT/scripts/install-camera-launcher.sh"; then
+    echo 'Camera services were deployed. The desktop launcher could not be installed; see the message above.' >&2
+fi
