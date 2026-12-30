@@ -1,10 +1,33 @@
-> **12 October 2026:** The buffer-progress fix passed one live WebcamTests run on a one-time `iommu=pt` boot: 1280×720 RGB at 29 FPS, followed by clean source shutdown and user-confirmed LED-off. A later Brave attempt showed a brief preview and then black video; the capture request ended, source shutdown failed even after SIGKILL, and the controller latched failure. A normal boot without `iommu=pt` also failed PSYS authentication once before ISYS or v4l2loopback loaded. Camera support remains experimental; Brave capture continuity/shutdown, repeatable reconnect and normal-boot firmware authentication remain open. See [the explicit-start test record and plan](explicit-start.md).
-
 # Camera testing and acceptance
 
-Updated: 12 October 2026
+Updated: 30 December 2026
 
-## Current validation — 12 October 2026
+## 30 December 2026 — controlled boot comparison and Brave pass
+
+Tested on Surface Pro 7 with an existing upgraded Ubuntu 26.04 installation and Secure Boot enabled. The installed DKMS modules were signed, but their public signing certificate had to be enrolled as a Machine Owner Key before they would load. This test did not validate the fresh installer or rebuild DKMS.
+
+| Check | Result |
+| --- | --- |
+| Normal boot without `iommu=pt`, after key enrollment | IPU4P loaded. One DMA read fault preceded PSYS firmware authentication timeout (`-110`). Initialization latched failure after about 13 seconds; ISYS and loopback stayed unloaded. |
+| One-time boot with `iommu=pt` | Explicit start loaded the driver and the kernel logged `CSE authenticate_run done`. The media graph and `/dev/video83` appeared. The temporary GRUB entry was removed and the saved default was verified. |
+| Bounded direct V4L2 capture | 30 distinct 1280×720 frames; GStreamer exited cleanly on idle. |
+| Brave with WebcamTests | The user approved camera access and reported sustained moving video at 1280×720, 29 FPS, RGB. The final stream delivered buffers after 0.567 seconds and remained active for about 65 seconds. Brief requests preceded the sustained stream. Orientation was not recorded. |
+| Brave tab close | Capture ended at 373.354 seconds monotonic. The controller invoked idle stop at 375.437 and the source exited with code 0 at 375.721. No capture process remained, the latch stayed clear, and the user confirmed the LED went off. |
+
+This compares two boots and supports `iommu=pt` as a workaround for the observed camera DMA failure. It does not establish a driver root cause or general Brave reliability. Camera support remains experimental.
+
+### Opt-in persistent GRUB setting
+
+The workaround changes IOMMU DMA handling beyond the camera. Use it only after confirming the diagnostic result on the target and accepting that host-wide scope. It does not schedule camera startup. The explicit post-login start remains required.
+
+```sh
+bash scripts/deploy-iommu-pt.sh plan
+sudo bash scripts/deploy-iommu-pt.sh apply
+```
+
+The script backs up the generated GRUB configuration, installs one dedicated drop-in, regenerates GRUB, and verifies the setting without changing the saved boot entry. If applying fails, it restores the previous configuration. Verify the argument in `/proc/cmdline` after a separately approved normal reboot before repeating application tests. To remove the workaround, run `sudo bash scripts/deploy-iommu-pt.sh rollback` and reboot separately.
+
+## Earlier validation — 12 October 2026
 
 After rebooting with a one-time `iommu=pt` parameter, checks confirmed the failure latch was clear and the camera modules and services were inactive before an explicit start. The temporary GRUB entry was consumed, removed, and the saved GRUB environment restored; the normal saved kernel entry was unchanged.
 

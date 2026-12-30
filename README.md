@@ -2,7 +2,7 @@
 
 Experimental GStreamer/libcamera → V4L2 compatibility camera for Microsoft Surface Pro 7 (not 7+), Ubuntu 24.04 x86_64 and the installed Ubuntu HWE kernel.
 
-**10–12 October 2026: the design requires explicit startup after login and leaves physical/virtual cameras inactive during boot.** Controlled boots confirmed the camera-free startup policy and prompt Bluetooth operation. A normal boot without `iommu=pt` produced one bounded PSYS authentication failure. On a one-time diagnostic boot, WebcamTests displayed moving 1280×720 RGB video at 29 FPS and the source exited cleanly after the page stopped; Robert confirmed the LED went off. A later Brave attempt showed a preview briefly, then went black. Its capture request ended and the source did not exit after SIGKILL, so the controller latched failure. Normal firmware authentication without the diagnostic parameter and repeatable application capture/shutdown remain unresolved; support remains experimental.
+**Latest Surface Pro 7 test:** Startup remains explicit after login. With Secure Boot enabled and the module signing key enrolled, a normal boot reproduced the PSYS firmware failure. A one-time `iommu=pt` boot authenticated firmware, delivered 30 distinct V4L2 frames, and passed one Brave WebcamTests run at 1280×720 and 29 FPS with clean shutdown and LED-off. Ubuntu 26.04 was tested with an existing upgraded installation. Fresh installation and the full client matrix remain experimental. The [test record](docs/testing.md) includes the controlled comparison and opt-in GRUB workaround.
 
 Read the [startup design, exact deployment/rollback plan and verification protocol](docs/explicit-start.md) before changing the host. There is no network-triggered, timer-triggered or automatic login startup.
 
