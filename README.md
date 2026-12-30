@@ -16,6 +16,18 @@ From the reviewed checkout:
 
 The service migration does not install packages, replace DKMS modules or firmware, load/unload camera modules, test the camera or reboot. It preserves rollback snapshots before host changes and rebuilds existing initrds with the module guard. Already loaded modules remain until a separately approved reboot. Fresh hardware installation is temporarily paused pending acceptance of the broader DKMS transaction.
 
+### Enable the camera from the desktop
+
+After logging in, click **Enable Surface Pro 7 Camera** on the desktop or search for it in Applications. A terminal opens for the normal Ubuntu sudo prompt and reports whether the camera is ready. Then open your video app and select **Surface Pro 7 Front Camera**. The launcher runs only when clicked.
+
+Service deployment installs the launcher for the user who runs it. If the camera is already deployed, install just the launcher without sudo:
+
+```sh
+bash scripts/install-camera-launcher.sh
+```
+
+If GNOME asks, right-click the desktop shortcut and choose **Allow Launching**. The Applications entry is also available. Remove both entries with `bash scripts/install-camera-launcher.sh uninstall`.
+
 On a deployed Surface, log in and run `sudo surface7-camera start` from your own desktop terminal when you first need the camera after boot. Enter your normal Ubuntu sudo password if prompted. Wait for the camera to report that it is armed, then open the video app and select **Surface Pro 7 Front Camera**. No Codex session is required.
 
 ```sh
