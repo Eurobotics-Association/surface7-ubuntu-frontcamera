@@ -2,7 +2,7 @@
 
 Experimental GStreamer/libcamera → V4L2 compatibility camera for Microsoft Surface Pro 7 (not 7+), Ubuntu 24.04 x86_64 and the installed Ubuntu HWE kernel.
 
-**Latest Surface Pro 7 test:** Startup remains explicit after login. With Secure Boot enabled and the module signing key enrolled, a normal boot reproduced the PSYS firmware failure. A one-time `iommu=pt` boot authenticated firmware, delivered 30 distinct V4L2 frames, and passed one Brave WebcamTests run at 1280×720 and 29 FPS with clean shutdown and LED-off. Ubuntu 26.04 was tested with an existing upgraded installation. Fresh installation and the full client matrix remain experimental. The [test record](docs/testing.md) includes the controlled comparison and opt-in GRUB workaround.
+**Latest Surface Pro 7 test:** A normal boot with persistent `iommu=pt` and Secure Boot enabled passed a second Brave WebcamTests run at 1280×720 and 29 FPS. The camera remained off until requested, the source exited cleanly after the tab closed, and the user confirmed the LED went off. The [test record](docs/testing.md) includes the firmware failure without `iommu=pt`, the controlled comparison, and the opt-in GRUB workaround. Ubuntu 26.04 was tested with an existing upgraded installation. Fresh installation and the full client matrix remain experimental.
 
 Read the [startup design, exact deployment/rollback plan and verification protocol](docs/explicit-start.md) before changing the host. There is no network-triggered, timer-triggered or automatic login startup.
 
@@ -16,7 +16,7 @@ From the reviewed checkout:
 
 The service migration does not install packages, replace DKMS modules or firmware, load/unload camera modules, test the camera or reboot. It preserves rollback snapshots before host changes and rebuilds existing initrds with the module guard. Already loaded modules remain until a separately approved reboot. Fresh hardware installation is temporarily paused pending acceptance of the broader DKMS transaction.
 
-After deployment and a clean, separately approved reboot, an interactive logged-in user can explicitly arm the camera:
+On a deployed Surface, log in and run `sudo surface7-camera start` from your own desktop terminal when you first need the camera after boot. Enter your normal Ubuntu sudo password if prompted. Wait for the camera to report that it is armed, then open the video app and select **Surface Pro 7 Front Camera**. No Codex session is required.
 
 ```sh
 sudo surface7-camera start
@@ -24,7 +24,7 @@ sudo surface7-camera status
 sudo surface7-camera stop
 ```
 
-Once armed, the relay keeps `/dev/video83` discoverable with one initialization frame. Physical capture starts only when an application requests video. A startup or capture failure latches the camera off for that boot; no automatic retry loop is used. Firmware authentication remains unresolved, so this design is experimental.
+You can leave the camera armed between calls. Use `stop` only when you want to disarm it for the rest of the session or until you explicitly start it again. Once armed, the relay keeps `/dev/video83` discoverable with one initialization frame. Physical capture starts only when an application requests video. A startup or capture failure latches the camera off for that boot; no automatic retry loop is used. The tested host requires `iommu=pt` for reliable firmware authentication in the observed boots. Support remains experimental.
 
 Rollback from the reviewed checkout:
 
