@@ -27,6 +27,12 @@ sudo bash scripts/deploy-iommu-pt.sh apply
 
 The script backs up the generated GRUB configuration, installs one dedicated drop-in, regenerates GRUB, and verifies the setting without changing the saved boot entry. If applying fails, it restores the previous configuration. Verify the argument in `/proc/cmdline` after a separately approved normal reboot before repeating application tests. To remove the workaround, run `sudo bash scripts/deploy-iommu-pt.sh rollback` and reboot separately.
 
+### Normal boot with the persistent setting
+
+After applying the GRUB drop-in and rebooting through the saved default, `/proc/cmdline` contained `iommu=pt`, Secure Boot was enabled, and there was no pending one-time entry or temporary GRUB configuration. The camera modules were unloaded before explicit startup. The start helper authenticated the firmware and exposed **Surface Pro 7 Front Camera** at `/dev/video83`.
+
+In Brave, the user granted camera access and confirmed sustained moving video at **1280×720, 29 FPS, RGB**. Brief capture requests preceded the final stream. The controller saw the first buffers 0.512 seconds after starting the final source, and the stream delivered video for about 44 seconds. Closing the tab ended capture at 519.474 seconds monotonic. The controller began idle shutdown at 521.557 seconds and GStreamer exited at 521.728 with code 0. No capture process remained, the failure latch stayed clear, and the user confirmed the white LED went out. Orientation was not recorded. This confirms the persistent setting on a normal boot and a second Brave pass. The full application matrix remains open.
+
 ## Earlier validation — 12 October 2026
 
 After rebooting with a one-time `iommu=pt` parameter, checks confirmed the failure latch was clear and the camera modules and services were inactive before an explicit start. The temporary GRUB entry was consumed, removed, and the saved GRUB environment restored; the normal saved kernel entry was unchanged.
